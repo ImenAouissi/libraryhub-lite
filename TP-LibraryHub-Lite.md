@@ -1627,7 +1627,7 @@ Une **collection** est une liste de requêtes rangées. Chaque requête contient
 
 #### `postman/LibraryHub-Lite.postman_collection.json`
 
-**Objectif.** Décrire tous les scénarios de test. Le JSON n'accepte pas les commentaires : la lecture guidée est donc **juste après** le fichier.
+**Objectif.** Décrire tous les scénarios de test.
 
 ```json
 {
