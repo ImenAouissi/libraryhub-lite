@@ -7,7 +7,7 @@
 | Durée | *à compléter* |
 | Année | 2026-2027 |
 
-**Document du TP :** [Ouvrir le TP LibraryHub Lite](TP LibraryHub Lite — Monolithe pas à pas.md)
+**Document du TP :** [Ouvrir le TP LibraryHub Lite](TP%20LibraryHub%20Lite%20%E2%80%94%20Monolithe%20pas%20%C3%A0%20pas.md)
 
 ## Description générale
 
