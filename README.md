@@ -44,11 +44,7 @@ Renforcer la connaissance des principes suivants :
 
 ## Architecture
 
-```text
-Frontend  -->  Routes  -->  Middlewares  -->  Contrôleurs
-                                                  |
-PostgreSQL  <--  Repositories  <--  Services (règles du domaine)
-```
+![Architecture de LibraryHub Lite](images/architecture.png)
 
 ```text
 libraryhub-lite/
@@ -147,7 +143,7 @@ Si les variables de la collection correspondent déjà à `.env`, les options `-
 
 ## Devoir : le frontend
 
-Les apprenants réalisent le dossier `frontend` avec quatre écrans : inscription et connexion, catalogue, mes emprunts, ajout d'un livre. L'adresse autorisée par défaut est `http://localhost:5173`.
+Vous réalisez le dossier `frontend` avec quatre écrans : inscription et connexion, catalogue, mes emprunts et ajout d'un livre. L'adresse autorisée par défaut est `http://localhost:5173`.
 
 ## Limites
 
