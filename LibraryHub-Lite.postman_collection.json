@@ -1,0 +1,63 @@
+{
+  "info": { "name": "LibraryHub Lite", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "adminEmail", "value": "admin@library.local" },
+    { "key": "adminPassword", "value": "Admin1234!" }
+  ],
+  "item": [
+    { "name": "1. Préparation et connexion", "item": [
+      { "name": "Santé", "request": { "method": "GET", "url": "{{baseUrl}}/health" },
+        "event": [
+          { "listen": "prerequest", "script": { "exec": ["pm.collectionVariables.set('run', Date.now());"] } },
+          { "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }
+        ] },
+      { "name": "Connexion bibliothécaire", "request": { "method": "POST", "url": "{{baseUrl}}/auth/login", "body": { "mode": "raw", "raw": "{\"email\":\"{{adminEmail}}\",\"password\":\"{{adminPassword}}\"}", "options": { "raw": { "language": "json" } } } },
+        "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));", "pm.collectionVariables.set('adminToken', pm.response.json().token);"] } }] },
+      { "name": "Inscription Sara", "request": { "method": "POST", "url": "{{baseUrl}}/auth/register", "body": { "mode": "raw", "raw": "{\"email\":\"sara{{run}}@test.fr\",\"password\":\"password123\",\"role\":\"librarian\"}", "options": { "raw": { "language": "json" } } } },
+        "event": [{ "listen": "test", "script": { "exec": ["pm.test('201', () => pm.response.to.have.status(201));", "pm.test('rôle adhérent, sans mot de passe', () => { pm.expect(pm.response.json().role).to.eql('member'); pm.expect(pm.response.json()).to.not.have.property('passwordHash'); });"] } }] },
+      { "name": "Connexion Sara", "request": { "method": "POST", "url": "{{baseUrl}}/auth/login", "body": { "mode": "raw", "raw": "{\"email\":\"sara{{run}}@test.fr\",\"password\":\"password123\"}", "options": { "raw": { "language": "json" } } } },
+        "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));", "pm.collectionVariables.set('saraToken', pm.response.json().token);"] } }] },
+      { "name": "Inscription Karim", "request": { "method": "POST", "url": "{{baseUrl}}/auth/register", "body": { "mode": "raw", "raw": "{\"email\":\"karim{{run}}@test.fr\",\"password\":\"password123\"}", "options": { "raw": { "language": "json" } } } },
+        "event": [{ "listen": "test", "script": { "exec": ["pm.test('201', () => pm.response.to.have.status(201));"] } }] },
+      { "name": "Connexion Karim", "request": { "method": "POST", "url": "{{baseUrl}}/auth/login", "body": { "mode": "raw", "raw": "{\"email\":\"karim{{run}}@test.fr\",\"password\":\"password123\"}", "options": { "raw": { "language": "json" } } } },
+        "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));", "pm.collectionVariables.set('karimToken', pm.response.json().token);"] } }] }
+    ] },
+    { "name": "2. Catalogue", "item": [
+      { "name": "Ajout par le bibliothécaire", "request": { "method": "POST", "url": "{{baseUrl}}/books", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}" }] }, "body": { "mode": "raw", "raw": "{\"title\":\"Dune {{run}}\",\"author\":\"Herbert\",\"totalCopies\":1}", "options": { "raw": { "language": "json" } } } },
+        "event": [{ "listen": "test", "script": { "exec": ["pm.test('201', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('bookId', pm.response.json().id);"] } }] },
+      { "name": "R5 ajout par un adhérent", "request": { "method": "POST", "url": "{{baseUrl}}/books", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{saraToken}}" }] } },
+        "event": [{ "listen": "test", "script": { "exec": ["pm.test('403', () => pm.response.to.have.status(403));"] } }] },
+      { "name": "Ajout sans jeton", "request": { "method": "POST", "url": "{{baseUrl}}/books" },
+        "event": [{ "listen": "test", "script": { "exec": ["pm.test('401', () => pm.response.to.have.status(401));"] } }] },
+      { "name": "Livre incomplet", "request": { "method": "POST", "url": "{{baseUrl}}/books", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}" }] }, "body": { "mode": "raw", "raw": "{\"author\":\"X\"}", "options": { "raw": { "language": "json" } } } },
+        "event": [{ "listen": "test", "script": { "exec": ["pm.test('400', () => pm.response.to.have.status(400));"] } }] }
+    ] },
+    { "name": "3. Emprunts", "item": [
+      { "name": "Sara emprunte", "request": { "method": "POST", "url": "{{baseUrl}}/loans", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{saraToken}}" }] }, "body": { "mode": "raw", "raw": "{\"bookId\":{{bookId}}}", "options": { "raw": { "language": "json" } } } },
+        "event": [{ "listen": "test", "script": { "exec": ["pm.test('201', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('loanId', pm.response.json().id);"] } }] },
+      { "name": "R2 deux fois le même livre", "request": { "method": "POST", "url": "{{baseUrl}}/loans", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{saraToken}}" }] }, "body": { "mode": "raw", "raw": "{\"bookId\":{{bookId}}}", "options": { "raw": { "language": "json" } } } },
+        "event": [{ "listen": "test", "script": { "exec": ["pm.test('409 déjà emprunté', () => { pm.response.to.have.status(409); pm.expect(pm.response.json().error).to.include('déjà'); });"] } }] },
+      { "name": "R1 stock vide", "request": { "method": "POST", "url": "{{baseUrl}}/loans", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{karimToken}}" }] }, "body": { "mode": "raw", "raw": "{\"bookId\":{{bookId}}}", "options": { "raw": { "language": "json" } } } },
+        "event": [{ "listen": "test", "script": { "exec": ["pm.test('409 aucun exemplaire', () => { pm.response.to.have.status(409); pm.expect(pm.response.json().error).to.include('Aucun'); });"] } }] },
+      { "name": "R4 stock à 0", "request": { "method": "GET", "url": "{{baseUrl}}/books/{{bookId}}" },
+        "event": [{ "listen": "test", "script": { "exec": ["pm.test('stock 0', () => pm.expect(pm.response.json().availableCopies).to.eql(0));"] } }] },
+      { "name": "R6 Karim rend l'emprunt de Sara", "request": { "method": "POST", "url": "{{baseUrl}}/loans/{{loanId}}/return", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{karimToken}}" }] } },
+        "event": [{ "listen": "test", "script": { "exec": ["pm.test('403', () => pm.response.to.have.status(403));"] } }] },
+      { "name": "Sara rend", "request": { "method": "POST", "url": "{{baseUrl}}/loans/{{loanId}}/return", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{saraToken}}" }] } },
+        "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 rendu', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().status).to.eql('rendu'); });"] } }] },
+      { "name": "R3 second retour", "request": { "method": "POST", "url": "{{baseUrl}}/loans/{{loanId}}/return", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{saraToken}}" }] } },
+        "event": [{ "listen": "test", "script": { "exec": ["pm.test('409', () => pm.response.to.have.status(409));"] } }] },
+      { "name": "R4 stock revenu à 1", "request": { "method": "GET", "url": "{{baseUrl}}/books/{{bookId}}" },
+        "event": [{ "listen": "test", "script": { "exec": ["pm.test('stock 1', () => pm.expect(pm.response.json().availableCopies).to.eql(1));"] } }] },
+      { "name": "Liste des emprunts de Sara", "request": { "method": "GET", "url": "{{baseUrl}}/loans", "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{saraToken}}" }] } },
+        "event": [{ "listen": "test", "script": { "exec": ["pm.test('un emprunt', () => pm.expect(pm.response.json()).to.have.lengthOf(1));"] } }] }
+    ] },
+    { "name": "4. Erreurs", "item": [
+      { "name": "Livre inexistant", "request": { "method": "GET", "url": "{{baseUrl}}/books/999999999" },
+        "event": [{ "listen": "test", "script": { "exec": ["pm.test('404', () => pm.response.to.have.status(404));"] } }] },
+      { "name": "JSON invalide", "request": { "method": "POST", "url": "{{baseUrl}}/auth/login", "body": { "mode": "raw", "raw": "{oups", "options": { "raw": { "language": "json" } } } },
+        "event": [{ "listen": "test", "script": { "exec": ["pm.test('400', () => pm.response.to.have.status(400));"] } }] }
+    ] }
+  ]
+}
