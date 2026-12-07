@@ -22,9 +22,7 @@
 
 Résultat : chaque service garde **exactement la même structure MVC** que le monolithe, celle que vous connaissez déjà :
 
-```
-domain/  models/  repositories/  services/  controllers/  routes/  middlewares/  security/  db/
-```
+![structure mvc](images/image_rcss93rcss93rcss.jpeg)
 
 **Ce qui ne change pas du tout :**
 
@@ -36,21 +34,7 @@ domain/  models/  repositories/  services/  controllers/  routes/  middlewares/ 
 
 ### Avant et après
 
-```
-AVANT : un seul programme, une seule base
-
-  Navigateur ──► backend (comptes + livres + emprunts) ──► base unique
-                  port 3000
-
-
-APRÈS : trois programmes, trois bases, une porte d’entrée
-
-                         ┌──► auth-service  ──► auth_db   (comptes)
-  Navigateur ──► gateway ┼──► book-service  ──► book_db   (livres)
-   port 3000     (nginx) └──► loan-service  ──► loan_db   (emprunts)
-                                  │
-                                  └──(HTTP)──► book-service
-```
+![avant et après](images/image_5tp86r5tp86r5tp8.jpeg)
 
 ### Comment lire les tableaux de décision
 
