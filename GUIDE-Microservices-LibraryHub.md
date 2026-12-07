@@ -10,7 +10,7 @@
 
 ---
 
-## Lisez ceci d’abord (2 minutes)
+## Lisez ceci d’abord
 
 **Ce que vous allez faire.** Votre application est aujourd’hui **un seul programme** (le monolithe) qui gère les comptes, les livres et les emprunts, avec **une seule base**. Vous allez la découper en **trois petits programmes indépendants**, un par métier.
 
