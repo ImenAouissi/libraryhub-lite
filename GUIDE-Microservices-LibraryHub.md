@@ -66,7 +66,7 @@ Les dossiers "domain/" et "models/" sont utilisés par les couches intermédiair
 
 Les dossiers "security/" et "db/" fournissent des outils utilisés par les différentes couches de l'application.
 
-Résumé
+# Résumé
 
 Chaque dossier possède une responsabilité précise :
 
