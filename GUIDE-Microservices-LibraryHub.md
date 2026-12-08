@@ -24,6 +24,62 @@ Résultat : chaque service garde **exactement la même structure MVC** que le mo
 
 ![structure mvc](images/image_rcss93rcss93rcss.jpeg)
 
+## Description des dossiers
+
+- "domain/" : contient les règles métier, sans aucune dépendance technique (ni SQL, ni HTTP).
+  Exemple : "loanRules.js" contient les règles R1, R2, R3 et R6, tandis que "errors.js" définit les types de refus (400, 404, 409…).
+
+- "models/" : définit la forme des données. Il transforme une ligne de la base de données en un objet propre et exploitable.
+  Exemple : "Book.js" transforme "available_copies" en "availableCopies".
+
+- "repositories/" : constitue le seul endroit qui contient du SQL. Il permet de lire et d'écrire dans la base de données.
+  Exemple : "BookRepository.js".
+
+- "services/" : contient la logique des actions, de la lecture à l'écriture, en appliquant les règles définies dans "domain/".
+  Exemple : "LoanService.borrow()" lit le livre, vérifie les règles R1 et R2, puis enregistre l'emprunt.
+
+- "controllers/" : joue le rôle de serveur du restaurant. Il reçoit la requête, appelle le service correspondant et renvoie une réponse JSON. Il ne contient ni règles métier ni SQL.
+
+- "routes/" : définit les adresses de l'API. Il associe une URL et une méthode HTTP à un contrôleur, tout en indiquant les protections nécessaires.
+  Exemple : "POST /books" exige le rôle de bibliothécaire.
+
+- "middlewares/" : contient des fonctions qui s'exécutent avant ou après le traitement d'une route.
+  Exemple : "auth.js" vérifie le jeton et le rôle de l'utilisateur, tandis que "errorHandler.js" transforme les erreurs en réponses JSON claires.
+
+- "security/" : regroupe les outils liés à la sécurité.
+  Exemple : "passwordHasher.js" hache les mots de passe et "tokenService.js" crée et vérifie les jetons JWT.
+
+- "db/" : contient la connexion à la base de données et les outils associés.
+  Exemples :
+  
+  - "pool.js" ouvre et gère la connexion à la base de données.
+  - "unitOfWork.js" regroupe plusieurs opérations d'écriture dans une transaction (« tout ou rien »).
+  - "init.sql" crée les tables de la base de données.
+
+Le trajet d'une requête
+
+Une requête suit généralement le parcours suivant :
+
+![trajet d'une requête](images/image_ax59edax59edax59.png)
+
+Les dossiers "domain/" et "models/" sont utilisés par les couches intermédiaires pour appliquer les règles métier et structurer les données.
+
+Les dossiers "security/" et "db/" fournissent des outils utilisés par les différentes couches de l'application.
+
+Résumé
+
+Chaque dossier possède une responsabilité précise :
+
+- "domain/" : définit les règles métier.
+- "models/" : structure les données.
+- "repositories/" : communique avec la base de données.
+- "services/" : exécute la logique métier.
+- "controllers/" : gère les requêtes et les réponses HTTP.
+- "routes/" : définit les points d'entrée de l'API.
+- "middlewares/" : exécute les traitements intermédiaires.
+- "security/" : protège l'application.
+- "db/" : gère la connexion et les transactions de la base de données.
+
 **Ce qui ne change pas du tout :**
 
 - le frontend (même adresse d’API) ;
