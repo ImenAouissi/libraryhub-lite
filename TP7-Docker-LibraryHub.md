@@ -6,14 +6,13 @@
 | Rubrique | Détail |
 | -------- | ------ |
 | Public | Débutants complets en Docker |
-| Durée | Environ 4 h (deux séances possibles) |
 | Système | Windows 11, PowerShell (terminal de VS Code) |
 | Pré-requis | Le projet **LibraryHub Lite en microservices** (dossiers `services/`, `gateway/`, `docker-compose.yml`, voir le guide `GUIDE-Microservices-LibraryHub.md`), Docker Desktop, Postman |
 | Résultat | Vous construisez une image, lancez 7 conteneurs avec une commande, lisez leurs états et leurs journaux, inspectez volumes, réseau et bases de données, et vous disposez d’une **recette réutilisable** |
 
 ---
 
-## Lisez ceci d’abord (2 minutes)
+## Lisez ceci d’abord
 
 **Le problème que Docker résout.** « Chez moi ça marche, chez toi non. » Une application a besoin d’une version précise de Node.js, d’une base PostgreSQL, de réglages… Docker **emballe l’application avec tout ce dont elle a besoin** dans une « boîte » qui fonctionne **de la même façon sur tous les ordinateurs**.
 
